@@ -22,7 +22,7 @@ const db = {
   Assets: [["Asset_ID","Asset_Type","Description","Ownership_Share","Purchase_Value","Current_Value"]],
   Liabilities: [["Liability_ID","Type","Provider_Label","Description","Outstanding_Amount"]],
   Goals: [["Goal_ID","Goal_Name","Target_Amount","Current_Amount","Target_Date","Priority","Status"]],
-  Workspace_Data: [["Module","Record_ID","Record_JSON","Updated_At"]]
+  Workspace_Data: [["Module","Record_ID","Record_Name","Date","Type","Category","Amount","Balance","Status","Details_JSON","Updated_At"]]
 };
 
 const fakeGoogle = {
