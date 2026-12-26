@@ -50,10 +50,11 @@ vm.createContext(context);
 for (const script of scripts) new vm.Script(script[1]).runInContext(context);
 
 const run = code => vm.runInContext(code, context);
-assert.equal(run("mode"), "empty", "first launch should be an empty workspace");
-assert.equal(run("data.transactions.length"), 0, "first launch must not preload sample transactions");
-assert.match(node("modePill").textContent, /LOCAL ONLY/);
-assert.ok(node("recentRows").innerHTML.includes("No transactions recorded"), "overview should explain the empty ledger");
+assert.equal(run("mode"), "demo", "first launch should load the fictional demo workspace");
+assert.equal(run("data.transactions.length"), 32, "first launch should preload the complete demo transaction set");
+assert.ok(run("data.accounts.length") >= 4 && run("data.budgets.length") >= 8 && run("data.goals.length") >= 3, "all main modules should contain demo records");
+assert.match(node("modePill").textContent, /FICTIONAL DEMO/);
+assert.ok(node("recentRows").innerHTML.includes("Monthly salary"), "overview should show recent sample activity");
 
 // Navigation and local reset/load controls.
 run("navigate('transactions')");
