@@ -123,8 +123,6 @@ tax:[
 let state=(()=>{try{return JSON.parse(localStorage.getItem(STORE))||{data:demoData(),mode:'demo'}}catch(e){return{data:demoData(),mode:'demo'}}})();
 if(!localStorage.getItem(STORE))localStorage.setItem('myfinance_demo_seed_v1','done');
 if(state.mode==='empty'&&Object.values(state.data||{}).every(rows=>Array.isArray(rows)&&rows.length===0)&&localStorage.getItem('myfinance_demo_seed_v1')!=='done'){state={data:demoData(),mode:'demo'};localStorage.setItem('myfinance_demo_seed_v1','done')}
-(()=>{try{return JSON.parse(localStorage.getItem(STORE))||{data:emptyData(),mode:'empty'}}catch(e){return{data:emptyData(),mode:'empty'}}})();
-if(state.mode==='demo')state={data:emptyData(),mode:'empty'};
 let data=state.data||emptyData(),mode=state.mode||'empty',formType='',editingIndex=-1;
 let cloudConnected=false,syncTimer=null,syncBusy=false,syncAgain=false,lastSyncedAt='';
 function setConnectionStatus(label,kind='local'){const pill=document.getElementById('modePill');pill.textContent=label;pill.className='pill'+(kind==='cloud'?' live':'');const text=document.getElementById('connectionText');if(text)text.textContent=kind==='cloud'?'Connected to your private Google Sheet. Changes sync automatically. Last sync: '+(lastSyncedAt||'just now'):kind==='error'?label:'Local workspace only. Connect a private Google Sheet to sync across devices.';}
