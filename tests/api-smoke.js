@@ -1,61 +1,119 @@
-// Offline API smoke test. Uses an in-memory fake Google Sheet and never contacts Google.
+// Offline API smoke test against an in-memory fake Google Sheet.
+// This test never contacts Google and never uses real financial records.
 const assert = require("node:assert/strict");
 const Module = require("node:module");
 const originalLoad = Module._load;
+
 const db = {
-  Transactions: [["Transaction_ID","Date","Type","Category","Subcategory","Description","Account_ID","Amount","Payment_Mode","Source","Notes","Created_At"],
-    ["DEMO-TX-1","2026-12-01","Income","Salary","","Demo salary","DEMO-ACC-1",50000,"Manual","Demo","",""]],
-  Accounts: [["Account_ID","Institution_Label","Account_Type","Masked_Reference","Opening_Balance","Current_Balance"],["DEMO-ACC-1","Sample Bank","Savings","•••• 1001",0,100000]],
-  Loans: [["Loan_ID","Lender_Label","Loan_Type","Masked_Reference","Principal_Outstanding"],["DEMO-LOAN-1","Sample Finance","Personal","•••• 2001",20000]],
+  Transactions: [
+    ["Transaction_ID","Date","Type","Category","Subcategory","Description","Account_ID","Amount","Payment_Mode","Source","Notes","Created_At"],
+    ["DEMO-TX-1","2026-12-01","Income","Salary","","Fictional salary","DEMO-ACC-1",50000,"Manual","Demo","",""]
+  ],
+  Accounts: [
+    ["Account_ID","Institution_Label","Account_Type","Masked_Reference","Opening_Balance","Current_Balance"],
+    ["DEMO-ACC-1","Sample Bank","Savings","•••• 1001",0,100000]
+  ],
+  Loans: [
+    ["Loan_ID","Lender_Label","Loan_Type","Masked_Reference","Principal_Outstanding"],
+    ["DEMO-LOAN-1","Sample Finance","Personal","•••• 2001",20000]
+  ],
   Investments: [["Holding_ID","Asset_Type","Provider_Label","Instrument_Label","Units","Average_Cost","Current_Value"]],
   Assets: [["Asset_ID","Asset_Type","Description","Ownership_Share","Purchase_Value","Current_Value"]],
   Liabilities: [["Liability_ID","Type","Provider_Label","Description","Outstanding_Amount"]],
   Goals: [["Goal_ID","Goal_Name","Target_Amount","Current_Amount","Target_Date","Priority","Status"]]
 };
-Module._load = function(request, parent, isMain) {
-  if (request === "googleapis") {
-    return { google: {
-      auth: { GoogleAuth: class { constructor() {} } },
-      sheets: () => ({ spreadsheets: { values: {
-        get: async ({range}) => { const tab = range.match(/^'([^']+)'!/)?.[1]; return {data:{values:db[tab] || []}}; },
-        append: async ({range,requestBody}) => { const tab = range.match(/^'([^']+)'!/)?.[1]; db[tab].push(...requestBody.values); return {data:{updates:{updatedRows:requestBody.values.length}}}; }
-      }}}})
-    }};
+
+const fakeGoogle = {
+  google: {
+    auth: { GoogleAuth: class { constructor() {} } },
+    sheets: () => ({
+      spreadsheets: {
+        values: {
+          get: async ({ range }) => {
+            const tab = range.match(/^'([^']+)'!/)?.[1];
+            return { data: { values: db[tab] || [] } };
+          },
+          append: async ({ range, requestBody }) => {
+            const tab = range.match(/^'([^']+)'!/)?.[1];
+            db[tab].push(...requestBody.values);
+            return { data: { updates: { updatedRows: requestBody.values.length } } };
+          }
+        }
+      }
+    })
   }
+};
+
+Module._load = function(request, parent, isMain) {
+  if (request === "googleapis") return fakeGoogle;
   return originalLoad.call(this, request, parent, isMain);
 };
-process.env.GOOGLE_SERVICE_ACCOUNT_JSON = JSON.stringify({client_email:"fake@example.invalid",private_key:"not-a-real-key"});
+
+process.env.GOOGLE_SERVICE_ACCOUNT_JSON = JSON.stringify({ client_email: "fake@example.invalid", private_key: "not-a-real-key" });
 process.env.MYFINANCE_SPREADSHEET_ID = "FAKE-SPREADSHEET-ID";
 process.env.MYFINANCE_ACCESS_PASSWORD = "local-demo-password";
 process.env.MYFINANCE_SESSION_SECRET = "local-only-secret-with-more-than-32-characters";
+
 function response() {
-  return {statusCode:200,headers:{},body:null,status(n){this.statusCode=n;return this;},json(v){this.body=v;return this;},setHeader(k,v){this.headers[k]=v;}};
+  return {
+    statusCode: 200, headers: {}, body: null,
+    status(n) { this.statusCode = n; return this; },
+    json(v) { this.body = v; return this; },
+    setHeader(k, v) { this.headers[k] = v; }
+  };
 }
-async function call(handler,req) { const res=response(); await handler(req,res); return res; }
-(async()=>{
+async function call(handler, req) {
+  const res = response();
+  await handler(req, res);
+  return res;
+}
+
+(async () => {
   const login = require("../api/login");
   const dashboard = require("../api/dashboard");
   const transactions = require("../api/transactions");
-  let res=await call(login,{method:"POST",body:{password:"wrong"}});
-  assert.equal(res.statusCode,401,"invalid password must be rejected");
-  res=await call(login,{method:"POST",body:{password:"local-demo-password"}});
-  assert.equal(res.statusCode,200,"valid demo password must authenticate");
-  const cookie=res.headers["Set-Cookie"].split(";")[0];
-  res=await call(dashboard,{method:"GET",headers:{cookie}});
-  assert.equal(res.statusCode,200,"dashboard should read fake workbook");
-  assert.equal(res.body.mode,"private-sheets");
-  assert.equal(res.body.summary.assets,100000);
-  assert.equal(res.body.summary.liabilities,20000);
-  assert.equal(res.body.summary.netWorth,80000);
-  assert.equal(res.body.transactions.length,0,"DEMO-prefixed transaction must be excluded from live dashboard output");
-  res=await call(transactions,{method:"POST",headers:{cookie},body:{description:"Test transaction",amount:1250,type:"Expense",date:"2026-12-26",category:"Testing"}});
-  assert.equal(res.statusCode,201,"valid transaction should append to fake workbook");
-  res=await call(transactions,{method:"GET",headers:{cookie}});
-  assert.equal(res.statusCode,200);
-  assert.equal(res.body.transactions.length,1);
-  assert.equal(res.body.transactions[0][5],"Test transaction");
-  res=await call(transactions,{method:"POST",headers:{cookie},body:{description:"Bad amount",amount:-1,type:"Expense",date:"2026-12-26"}});
-  assert.equal(res.statusCode,400,"negative amounts must be rejected");
-  console.log("PASS: login, auth rejection, fake Sheets dashboard read, demo-row filtering, transaction append/read, input validation.");
+
+  let res = await call(login, { method: "POST", body: { password: "wrong" } });
+  assert.equal(res.statusCode, 401, "wrong password must be rejected");
+
+  res = await call(login, { method: "POST", body: { password: "local-demo-password" } });
+  assert.equal(res.statusCode, 200, "valid demo password must authenticate");
+  const cookie = res.headers["Set-Cookie"].split(";")[0];
+
+  res = await call(dashboard, { method: "GET", headers: { cookie } });
+  assert.equal(res.statusCode, 200, "dashboard should read the fake workbook");
+  assert.equal(res.body.mode, "private-sheets");
+  assert.equal(res.body.summary.assets, 100000);
+  assert.equal(res.body.summary.liabilities, 20000);
+  assert.equal(res.body.summary.netWorth, 80000);
+  assert.equal(res.body.transactions.length, 0, "DEMO-prefixed transactions must be excluded");
+
+  res = await call(transactions, { method: "POST", headers: { cookie }, body: {
+    description: "Test transaction", amount: 1250, type: "Expense", date: "2026-12-26", category: "Testing"
+  }});
+  assert.equal(res.statusCode, 201, "valid transaction should append to the fake workbook");
+
+  res = await call(transactions, { method: "GET", headers: { cookie } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.transactions.length, 1);
+  assert.equal(res.body.transactions[0][5], "Test transaction");
+
+  res = await call(transactions, { method: "POST", headers: { cookie }, body: {
+    description: "Bad amount", amount: -1, type: "Expense", date: "2026-12-26"
+  }});
+  assert.equal(res.statusCode, 400, "negative amounts must be rejected");
+
+  res = await call(transactions, { method: "POST", headers: { cookie }, body: {
+    description: "Bad date", amount: 1, type: "Expense", date: "2026-99-99"
+  }});
+  assert.equal(res.statusCode, 400, "impossible calendar dates must be rejected");
+
+  res = await call(dashboard, { method: "GET", headers: {} });
+  assert.equal(res.statusCode, 401, "unauthenticated reads must be rejected");
+
+  console.log("PASS: auth, fake Sheets dashboard read, demo-row filtering, transaction append/read, invalid amount/date rejection.");
   console.log("FAKE WORKBOOK ONLY: no Google API calls and no real financial data.");
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
