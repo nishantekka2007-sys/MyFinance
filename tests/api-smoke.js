@@ -11,11 +11,11 @@ const db = {
   ],
   Accounts: [
     ["Account_ID","Institution_Label","Account_Type","Masked_Reference","Opening_Balance","Current_Balance"],
-    ["DEMO-ACC-1","Sample Bank","Savings","•••• 1001",0,100000]
+    ["TEST-ACC-1","Sample Bank","Savings","•••• 1001",0,100000]
   ],
   Loans: [
     ["Loan_ID","Lender_Label","Loan_Type","Masked_Reference","Principal_Outstanding"],
-    ["DEMO-LOAN-1","Sample Finance","Personal","•••• 2001",20000]
+    ["TEST-LOAN-1","Sample Finance","Personal","•••• 2001",20000]
   ],
   Investments: [["Holding_ID","Asset_Type","Provider_Label","Instrument_Label","Units","Average_Cost","Current_Value"]],
   Assets: [["Asset_ID","Asset_Type","Description","Ownership_Share","Purchase_Value","Current_Value"]],
@@ -83,7 +83,6 @@ async function call(handler, req) {
   res = await call(dashboard, { method: "GET", headers: { cookie } });
   assert.equal(res.statusCode, 200, "dashboard should read the fake workbook");
   assert.equal(res.body.mode, "private-sheets");
-  console.log("DEBUG DASHBOARD", JSON.stringify(res.body));
   assert.equal(res.body.summary.assets, 100000);
   assert.equal(res.body.summary.liabilities, 20000);
   assert.equal(res.body.summary.netWorth, 80000);
