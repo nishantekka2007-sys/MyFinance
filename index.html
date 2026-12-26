@@ -30,27 +30,99 @@
 <script>
 const STORE='myfinance_workspace_v3';
 const emptyData=()=>({transactions:[],accounts:[],budgets:[],goals:[],loans:[],cards:[],investments:[],assets:[],insurance:[],tax:[]});
-const demoData=()=>({transactions:[
-{id:'D-001',date:'2026-12-02',description:'Monthly salary',category:'Salary',type:'Income',amount:85000,account:'Salary Account'},
-{id:'D-002',date:'2026-12-03',description:'Apartment rent',category:'Housing',type:'Expense',amount:18000,account:'Primary Savings'},
-{id:'D-003',date:'2026-12-04',description:'Groceries',category:'Food',type:'Expense',amount:6200,account:'Primary Savings'},
-{id:'D-004',date:'2026-12-05',description:'Electricity bill',category:'Utilities',type:'Expense',amount:1850,account:'Primary Savings'},
-{id:'D-005',date:'2026-12-08',description:'Mutual fund SIP',category:'Investments',type:'Expense',amount:10000,account:'Primary Savings'},
-{id:'D-006',date:'2026-12-10',description:'Freelance design work',category:'Other income',type:'Income',amount:12000,account:'Primary Savings'},
-{id:'D-007',date:'2026-12-12',description:'Fuel',category:'Transport',type:'Expense',amount:2400,account:'Primary Savings'},
-{id:'D-008',date:'2026-12-15',description:'Restaurant',category:'Dining',type:'Expense',amount:1750,account:'Credit Card'},
-{id:'D-009',date:'2026-12-18',description:'Internet bill',category:'Utilities',type:'Expense',amount:999,account:'Primary Savings'},
-{id:'D-010',date:'2026-12-20',description:'Medical cover premium',category:'Insurance',type:'Expense',amount:2100,account:'Primary Savings'}],
-accounts:[{name:'Primary Savings',type:'Savings',institution:'Example Bank',masked:'•••• 4821',balance:245000},{name:'Salary Account',type:'Salary',institution:'Example Bank',masked:'•••• 1934',balance:78000},{name:'Emergency Cash',type:'Cash',institution:'Cash',masked:'On hand',balance:15000}],
-budgets:[{category:'Housing',limit:20000},{category:'Food',limit:10000},{category:'Transport',limit:5000},{category:'Utilities',limit:4000},{category:'Dining',limit:3000}],
-goals:[{name:'Emergency fund',target:300000,current:180000,due:'2027-12-31'},{name:'Home down payment',target:1200000,current:250000,due:'2030-03-31'}],
-loans:[{name:'Education loan',lender:'Example Finance',outstanding:420000,rate:9.5,emi:9500,due:'2027-01-05'}],
-cards:[{name:'Everyday Card',issuer:'Example Bank',masked:'•••• 9087',limit:150000,balance:12500,due:'2027-01-08'}],
-investments:[{name:'Index mutual fund',type:'Mutual Fund',provider:'Example AMC',value:185000,cost:160000},{name:'Nifty 50 ETF',type:'ETF',provider:'Example Securities',value:92000,cost:80000},{name:'PPF',type:'Retirement',provider:'Post Office',value:65000,cost:60000}],
-assets:[{name:'Two-wheeler',type:'Vehicle',value:65000},{name:'Fixed deposit',type:'Deposit',value:100000}],
-insurance:[{name:'Term protection',type:'Term Life',provider:'Example Insurer',premium:1450,frequency:'Monthly',renewal:'2027-01-01',fund:0},{name:'Health cover',type:'Health',provider:'Example Insurer',premium:18000,frequency:'Annual',renewal:'2027-06-01',fund:0}],
-tax:[{name:'Form 16',year:'FY 2025-26',status:'Collected'},{name:'AIS statement',year:'FY 2025-26',status:'To review'}]});
-let state=(()=>{try{return JSON.parse(localStorage.getItem(STORE))||{data:emptyData(),mode:'empty'}}catch(e){return{data:emptyData(),mode:'empty'}}})();
+const demoData=()=>({
+transactions:[
+{id:'DEMO-TX-001',date:'2026-10-02',description:'Monthly salary',category:'Salary',type:'Income',amount:82000,account:'Salary Account'},
+{id:'DEMO-TX-002',date:'2026-10-03',description:'Apartment rent',category:'Housing',type:'Expense',amount:18000,account:'Primary Savings'},
+{id:'DEMO-TX-003',date:'2026-10-04',description:'Groceries',category:'Food',type:'Expense',amount:5800,account:'Primary Savings'},
+{id:'DEMO-TX-004',date:'2026-10-05',description:'Electricity bill',category:'Utilities',type:'Expense',amount:1650,account:'Primary Savings'},
+{id:'DEMO-TX-005',date:'2026-10-07',description:'Fuel and commute',category:'Transport',type:'Expense',amount:2100,account:'Primary Savings'},
+{id:'DEMO-TX-006',date:'2026-10-10',description:'Freelance website project',category:'Freelance',type:'Income',amount:9500,account:'Primary Savings'},
+{id:'DEMO-TX-007',date:'2026-10-12',description:'Restaurant dinner',category:'Dining',type:'Expense',amount:1450,account:'Everyday Card'},
+{id:'DEMO-TX-008',date:'2026-10-15',description:'Internet bill',category:'Utilities',type:'Expense',amount:999,account:'Primary Savings'},
+{id:'DEMO-TX-009',date:'2026-10-18',description:'Pharmacy',category:'Health',type:'Expense',amount:760,account:'Everyday Card'},
+{id:'DEMO-TX-010',date:'2026-10-22',description:'Monthly investment transfer',category:'Investment transfer',type:'Transfer',amount:10000,account:'Primary Savings'},
+{id:'DEMO-TX-011',date:'2026-11-02',description:'Monthly salary',category:'Salary',type:'Income',amount:82000,account:'Salary Account'},
+{id:'DEMO-TX-012',date:'2026-11-03',description:'Apartment rent',category:'Housing',type:'Expense',amount:18000,account:'Primary Savings'},
+{id:'DEMO-TX-013',date:'2026-11-04',description:'Groceries',category:'Food',type:'Expense',amount:6100,account:'Primary Savings'},
+{id:'DEMO-TX-014',date:'2026-11-05',description:'Electricity and water',category:'Utilities',type:'Expense',amount:1920,account:'Primary Savings'},
+{id:'DEMO-TX-015',date:'2026-11-08',description:'Fuel and commute',category:'Transport',type:'Expense',amount:2350,account:'Primary Savings'},
+{id:'DEMO-TX-016',date:'2026-11-10',description:'Freelance design work',category:'Freelance',type:'Income',amount:12000,account:'Primary Savings'},
+{id:'DEMO-TX-017',date:'2026-11-12',description:'Clothing',category:'Shopping',type:'Expense',amount:2800,account:'Everyday Card'},
+{id:'DEMO-TX-018',date:'2026-11-15',description:'Mobile and internet',category:'Utilities',type:'Expense',amount:1199,account:'Primary Savings'},
+{id:'DEMO-TX-019',date:'2026-11-19',description:'Health check-up',category:'Health',type:'Expense',amount:1250,account:'Primary Savings'},
+{id:'DEMO-TX-020',date:'2026-11-22',description:'Monthly investment transfer',category:'Investment transfer',type:'Transfer',amount:10000,account:'Primary Savings'},
+{id:'DEMO-TX-021',date:'2026-12-02',description:'Monthly salary',category:'Salary',type:'Income',amount:85000,account:'Salary Account'},
+{id:'DEMO-TX-022',date:'2026-12-03',description:'Apartment rent',category:'Housing',type:'Expense',amount:18000,account:'Primary Savings'},
+{id:'DEMO-TX-023',date:'2026-12-04',description:'Groceries and household',category:'Food',type:'Expense',amount:6200,account:'Primary Savings'},
+{id:'DEMO-TX-024',date:'2026-12-05',description:'Electricity bill',category:'Utilities',type:'Expense',amount:1850,account:'Primary Savings'},
+{id:'DEMO-TX-025',date:'2026-12-08',description:'Freelance design work',category:'Freelance',type:'Income',amount:12000,account:'Primary Savings'},
+{id:'DEMO-TX-026',date:'2026-12-10',description:'Fuel and commute',category:'Transport',type:'Expense',amount:2400,account:'Primary Savings'},
+{id:'DEMO-TX-027',date:'2026-12-12',description:'Restaurant',category:'Dining',type:'Expense',amount:1750,account:'Everyday Card'},
+{id:'DEMO-TX-028',date:'2026-12-15',description:'Internet bill',category:'Utilities',type:'Expense',amount:999,account:'Primary Savings'},
+{id:'DEMO-TX-029',date:'2026-12-18',description:'Medical cover premium',category:'Insurance',type:'Expense',amount:2100,account:'Primary Savings'},
+{id:'DEMO-TX-030',date:'2026-12-20',description:'Pharmacy and essentials',category:'Health',type:'Expense',amount:850,account:'Everyday Card'},
+{id:'DEMO-TX-031',date:'2026-12-22',description:'Monthly investment transfer',category:'Investment transfer',type:'Transfer',amount:12000,account:'Primary Savings'},
+{id:'DEMO-TX-032',date:'2026-12-24',description:'Savings account interest',category:'Interest income',type:'Income',amount:420,account:'Primary Savings'}
+],
+accounts:[
+{id:'DEMO-ACC-001',name:'Primary Savings',type:'Savings',institution:'Example Bank',masked:'•••• 4821',balance:245000},
+{id:'DEMO-ACC-002',name:'Salary Account',type:'Salary',institution:'Sample National Bank',masked:'•••• 1934',balance:78000},
+{id:'DEMO-ACC-003',name:'Emergency Cash',type:'Cash',institution:'Cash wallet',masked:'On hand',balance:15000},
+{id:'DEMO-ACC-004',name:'Short-term Deposit',type:'Deposit',institution:'Example Bank',masked:'•••• 7732',balance:50000}
+],
+budgets:[
+{id:'DEMO-BUD-001',category:'Housing',limit:20000},
+{id:'DEMO-BUD-002',category:'Food',limit:10000},
+{id:'DEMO-BUD-003',category:'Transport',limit:5000},
+{id:'DEMO-BUD-004',category:'Utilities',limit:4000},
+{id:'DEMO-BUD-005',category:'Dining',limit:3000},
+{id:'DEMO-BUD-006',category:'Shopping',limit:4000},
+{id:'DEMO-BUD-007',category:'Health',limit:3000},
+{id:'DEMO-BUD-008',category:'Insurance',limit:2500}
+],
+goals:[
+{id:'DEMO-GOAL-001',name:'Emergency fund',target:300000,current:180000,due:'2027-12-31'},
+{id:'DEMO-GOAL-002',name:'Higher education fund',target:500000,current:125000,due:'2028-06-30'},
+{id:'DEMO-GOAL-003',name:'Home down payment',target:1200000,current:250000,due:'2030-03-31'}
+],
+loans:[
+{id:'DEMO-LOAN-001',name:'Education loan',lender:'Example Finance',outstanding:420000,rate:9.5,emi:9500,due:'2027-01-05'},
+{id:'DEMO-LOAN-002',name:'Two-wheeler loan',lender:'Sample Credit Co.',outstanding:68000,rate:10.25,emi:4200,due:'2027-01-10'}
+],
+cards:[
+{id:'DEMO-CARD-001',name:'Everyday Card',issuer:'Example Bank',masked:'•••• 9087',limit:150000,balance:12500,due:'2027-01-08'},
+{id:'DEMO-CARD-002',name:'Travel Card',issuer:'Sample Bank',masked:'•••• 6612',limit:80000,balance:8200,due:'2027-01-12'}
+],
+investments:[
+{id:'DEMO-INV-001',name:'Nifty 50 Index Fund',type:'Mutual Fund',provider:'Example AMC',cost:160000,value:185000},
+{id:'DEMO-INV-002',name:'Nifty 50 ETF',type:'ETF',provider:'Example Securities',cost:80000,value:92000},
+{id:'DEMO-INV-003',name:'Reliance Industries (sample)',type:'Stock',provider:'Example Securities',cost:35000,value:41000},
+{id:'DEMO-INV-004',name:'Public Provident Fund',type:'PPF',provider:'Sample Post Office',cost:60000,value:65000},
+{id:'DEMO-INV-005',name:'National Pension System',type:'NPS',provider:'Sample Pension Trust',cost:28000,value:30500},
+{id:'DEMO-INV-006',name:'Employee Provident Fund',type:'EPF',provider:'Sample Employer Trust',cost:42000,value:46500}
+],
+assets:[
+{id:'DEMO-ASSET-001',name:'Two-wheeler',type:'Vehicle',value:65000},
+{id:'DEMO-ASSET-002',name:'Gold jewellery',type:'Gold',value:35000},
+{id:'DEMO-ASSET-003',name:'Laptop and electronics',type:'Other',value:42000},
+{id:'DEMO-ASSET-004',name:'Residential plot share',type:'Property',value:180000}
+],
+insurance:[
+{id:'DEMO-INS-001',name:'Term protection',type:'Term Life',provider:'Example Insurer',premium:1450,frequency:'Monthly',renewal:'2027-01-01',fund:0},
+{id:'DEMO-INS-002',name:'Health cover',type:'Health',provider:'Sample Health Co.',premium:18000,frequency:'Annual',renewal:'2027-06-01',fund:0},
+{id:'DEMO-INS-003',name:'Two-wheeler cover',type:'Motor',provider:'Example General Insurance',premium:2400,frequency:'Annual',renewal:'2027-09-15',fund:0}
+],
+tax:[
+{id:'DEMO-TAXDOC-001',name:'Form 16',year:'FY 2026-27',status:'To collect'},
+{id:'DEMO-TAXDOC-002',name:'Annual Information Statement (AIS)',year:'FY 2026-27',status:'To review'},
+{id:'DEMO-TAXDOC-003',name:'Form 26AS',year:'FY 2026-27',status:'Collected'},
+{id:'DEMO-TAXDOC-004',name:'Health insurance premium receipt',year:'FY 2026-27',status:'Collected'},
+{id:'DEMO-TAXDOC-005',name:'Investment proof summary',year:'FY 2026-27',status:'To collect'}
+]});
+let state=(()=>{try{return JSON.parse(localStorage.getItem(STORE))||{data:demoData(),mode:'demo'}}catch(e){return{data:demoData(),mode:'demo'}}})();
+if(state.mode==='empty'&&Object.values(state.data||{}).every(rows=>Array.isArray(rows)&&rows.length===0)&&localStorage.getItem('myfinance_demo_seed_v1')!=='done'){state={data:demoData(),mode:'demo'};localStorage.setItem('myfinance_demo_seed_v1','done')}
+(()=>{try{return JSON.parse(localStorage.getItem(STORE))||{data:emptyData(),mode:'empty'}}catch(e){return{data:emptyData(),mode:'empty'}}})();
 if(state.mode==='demo')state={data:emptyData(),mode:'empty'};
 let data=state.data||emptyData(),mode=state.mode||'empty',formType='',editingIndex=-1;
 let cloudConnected=false,syncTimer=null,syncBusy=false,syncAgain=false,lastSyncedAt='';
