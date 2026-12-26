@@ -53,7 +53,7 @@ const run = code => vm.runInContext(code, context);
 assert.equal(run("mode"), "demo", "first launch should show the clearly labelled fictional demo");
 assert.ok(run("data.transactions.length") > 0, "demo should contain sample transactions");
 assert.match(node("modePill").textContent, /FICTIONAL DEMO/);
-assert.ok(node("recentRows").innerHTML.includes("Monthly salary"), "overview should render recent demo transactions");
+assert.ok(node("recentRows").innerHTML.includes("Freelance design work"), "overview should render recent demo transactions");
 
 // Navigation and local reset/load controls.
 run("navigate('transactions')");
