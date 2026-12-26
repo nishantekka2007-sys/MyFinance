@@ -17,7 +17,7 @@ The overview, net-worth calculations and reports are calculated from the records
 5. Save, select `setupMyFinance`, and Run. Approve the spreadsheet permissions.
 6. Keep General access set to **Restricted**.
 
-The setup creates structured tabs including `Workspace_Data`. The app stores each module record as JSON in this tab. Do not rename or delete this tab.
+The setup creates structured tabs including `Workspace_Data`. The app stores all module records in this tab with readable columns for module, record name, date, type, category, amount, balance and status, plus a complete JSON detail field. Do not rename or delete this tab.
 
 ## 2. Create a Google service account
 
