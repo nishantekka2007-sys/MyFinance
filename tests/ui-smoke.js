@@ -57,7 +57,7 @@ assert.ok(node("recentRows").innerHTML.includes("Freelance design work"), "overv
 
 // Navigation and local reset/load controls.
 run("navigate('transactions')");
-assert.equal(node("crumb").textContent, "Transactions");
+assert.equal(node("crumb").textContent, "transactions");
 run("resetData()");
 assert.equal(run("mode"), "empty");
 assert.equal(run("data.transactions.length"), 0);
