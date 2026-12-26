@@ -7,7 +7,8 @@ module.exports=async function(req,res){
    readRows("Transactions"),readRows("Accounts"),readRows("Loans"),readRows("Investments"),readRows("Assets"),readRows("Liabilities"),readRows("Goals")
   ]);
   const rows=tx.slice(1).filter(r=>r[0]&&!String(r[0]).startsWith("DEMO-"));
-  const clean=arr=>arr.slice(1).filter(r=>r[0]&&!String(r[0]).startsWith("DEMO-"));\n  const sum=(arr,idx)=>clean(arr).reduce((n,r)=>n+(Number(r[idx])||0),0);
+  const clean=arr=>arr.slice(1).filter(r=>r[0]&&!String(r[0]).startsWith("DEMO-"));
+  const sum=(arr,idx)=>clean(arr).reduce((n,r)=>n+(Number(r[idx])||0),0);
   const income=rows.filter(r=>r[2]==="Income").reduce((n,r)=>n+(Number(r[7])||0),0);
   const expenses=rows.filter(r=>r[2]==="Expense").reduce((n,r)=>n+(Number(r[7])||0),0);
   const totalAssets=sum(accounts,5)+sum(investments,6)+sum(assets,5);
