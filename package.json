@@ -7,6 +7,6 @@
     "googleapis": "^144.0.0"
   },
   "scripts": {
-    "test": "node tests/api-smoke.js"
+    "test": "node tests/api-smoke.js && node tests/ui-smoke.js"
   }
 }
