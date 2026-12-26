@@ -75,6 +75,14 @@ for (const type of ["transactions","accounts","budgets","goals","loans","cards",
   assert.equal(run("data["+JSON.stringify(type)+"].length"), before + 1, type+" create workflow should save a record");
 }
 
+// Edit an existing record and verify the same record ID is retained.
+const editId = run("data.transactions[0].id");
+run("openForm('transactions',0)");
+node("f_amount").value = "1234";
+run("saveForm()");
+assert.equal(run("data.transactions[0].amount"), 1234, "edit should update the selected transaction");
+assert.equal(run("data.transactions[0].id"), editId, "edit should retain the original record ID");
+
 // Check calculated totals and delete workflow.
 assert.ok(Number(node("mAssets").textContent.replace(/[^0-9]/g,"")) > 0, "account/asset forms should update dashboard totals");
 const txCount = run("data.transactions.length");
@@ -95,5 +103,5 @@ node("fireInflation").value = "6";
 run("calculateFire()");
 assert.ok(node("fireResult").innerHTML.includes("Estimated target corpus"), "FIRE calculator should return a projection");
 
-console.log("PASS: clean first launch, demo/reset, navigation, create/delete across all 10 data modules, dashboard calculations, local persistence, search render and FIRE calculator.");
+console.log("PASS: clean first launch, demo/reset, navigation, create/edit/delete across all 10 data modules, dashboard calculations, local persistence, search render and FIRE calculator.");
 console.log("BROWSER STUB ONLY: no live browser, bank connection, Google account or real financial data.");
