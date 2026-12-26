@@ -1,16 +1,15 @@
-# MyFinance: private Google Sheets backend
+# MyFinance: private Google Sheets integration
 
-The public Vercel website must contain **no personal financial records and no Google credentials**. The spreadsheet is owned by your Google account and shared only with a Google service account used by the Vercel server-side API.
+MyFinance is a personal finance organiser. It is not a bank, does not connect to bank accounts, and does not verify balances with financial institutions.
 
-## What is in this integration
+## Current product status
 
-- `google-apps-script/Code.gs`: creates the structured workbook and fictional demo rows.
-- `api/login.js`: password gate that issues an HttpOnly, Secure, SameSite=Strict session cookie.
-- `api/dashboard.js`: reads private sheet summaries after authentication.
-- `api/transactions.js`: lists and appends validated transactions.
-- `api/_lib/sheets.js`: server-side Google Sheets API client.
-
-The browser never receives the service-account private key. Do not put credentials, spreadsheet IDs, real records, or access passwords in `index.html`, GitHub, or a public file.
+- The default website starts empty.
+- **Load presentation demo** loads fictional transactions in an isolated browser-only demo mode. The header explicitly labels this as a simulated Google Sheets dataset. It does not create or connect to a real Google Sheet.
+- Exiting the demo restores the user's normal local records. Demo transactions are stored separately and are not sent to the private Sheets API.
+- Local mode stores transactions in this browser only. It does not sync across devices.
+- Private Google Sheets mode supports password-gated dashboard reads and adding transactions. It requires the user to configure the Google service account, private workbook and Vercel environment variables below.
+- Other modules are currently an interface/roadmap and are not all backed by complete create, edit, delete and validation workflows. Statement OCR, bank synchronisation, reconciliation, multi-user roles, and audited financial reporting are not implemented.
 
 ## 1. Create the private workbook
 
@@ -19,16 +18,16 @@ The browser never receives the service-account private key. Do not put credentia
 3. Open **Extensions → Apps Script**.
 4. Replace the editor contents with `google-apps-script/Code.gs` from this repository.
 5. Save, select `setupMyFinance`, and Run. Approve the requested spreadsheet permissions.
-6. Return to the spreadsheet. It creates the structured tabs and fictional demo rows. Keep the spreadsheet's General access set to **Restricted**.
+6. Keep the spreadsheet's General access set to **Restricted**.
 
-The sample rows are clearly marked DEMO and can be deleted once you are ready. Do not paste real records into this public repository.
+The setup creates the workbook tabs and headers only. It does not add sample financial records. The helper removes rows explicitly marked with a `DEMO-` ID prefix and leaves other rows untouched.
 
 ## 2. Create a Google service account
 
 1. In Google Cloud Console, create/select a project and enable **Google Sheets API**.
 2. Create a service account and generate a JSON key.
 3. Copy the service-account email address.
-4. Share the spreadsheet with that email as **Editor**. Do not make the spreadsheet public.
+4. Share the private spreadsheet with that email as **Editor**. Do not make the spreadsheet public.
 5. Keep the JSON key private. Never commit it to GitHub or paste it into chat.
 
 ## 3. Configure Vercel environment variables
@@ -40,22 +39,22 @@ In Vercel → MyFinance → Settings → Environment Variables, add:
 - `MYFINANCE_ACCESS_PASSWORD`: a long, unique password used to open the dashboard.
 - `MYFINANCE_SESSION_SECRET`: a separate random secret of at least 32 random bytes.
 
-Set them for Production (and Preview only if you intend to use preview deployments). Redeploy after saving.
+Set them for Production (and Preview only if you intend to use preview deployments). Redeploy after saving. Do not share these secrets in chat, GitHub, screenshots or public documents.
 
-## 4. API endpoints
+## 4. Current API endpoints
 
 - `POST /api/login` with JSON `{"password":"..."}` sets an HttpOnly session cookie.
 - `GET /api/dashboard` returns calculated totals and non-demo transactions.
 - `GET /api/transactions` lists non-demo transactions.
-- `POST /api/transactions` accepts date, type, category, description, amount, accountId and paymentMode.
+- `POST /api/transactions` appends a validated transaction.
 
-All data routes require the session cookie. The API rejects invalid transaction input. This is a starter integration, not a bank connection or a complete production security audit.
+All data routes require the session cookie. The service-account key stays server-side.
 
-## Privacy and limitations
+## Privacy and safe use
 
-- Keep the workbook's sharing restricted. The service account is the only additional editor.
-- Never store card CVV, PIN, OTP, banking passwords or full authentication credentials.
-- The public GitHub repository contains code only, not your workbook or service-account key.
-- Google Sheets API access is server-side. The browser does not call Google directly.
-- Statement OCR, file storage, reconciliation workflows, full module CRUD, multi-user access and stronger account recovery are not implemented by this first integration.
-- Before using real financial records, enable 2-step verification on the Google account, protect the Vercel account, use a unique dashboard password, and test with fictional data first.
+- Keep the workbook's sharing restricted. The service account should be the only additional editor.
+- Never store card CVV, PIN, OTP, banking passwords, UPI PINs or full authentication credentials.
+- Do not use real customer or bank-client data in this personal project.
+- Do not treat manually entered figures as bank-verified balances.
+- The current password gate and API are a starter integration, not a completed security audit or a bank-grade control environment.
+- Before storing personal financial records, protect the Google and Vercel accounts with strong unique passwords and multi-factor authentication, and test the full flow using fictional data.
