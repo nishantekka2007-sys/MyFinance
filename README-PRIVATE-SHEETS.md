@@ -1,60 +1,73 @@
-# MyFinance: private Google Sheets integration
+# MyFinance: private Google Sheets backend
 
-MyFinance is a personal finance organiser. It is not a bank, does not connect to bank accounts, and does not verify balances with financial institutions.
+MyFinance is a personal finance organiser. It is **not a bank, account aggregator, regulated banking channel, or financial-advice service**. It does not connect to bank accounts automatically.
 
-## Current product status
+## Current product behaviour
 
-- The default website starts empty.
-- **Load presentation demo** loads fictional transactions in an isolated browser-only demo mode. The header explicitly labels this as a simulated Google Sheets dataset. It does not create or connect to a real Google Sheet.
-- Exiting the demo restores the user's normal local records. Demo transactions are stored separately and are not sent to the private Sheets API.
-- Local mode stores transactions in this browser only. It does not sync across devices.
-- Private Google Sheets mode supports password-gated dashboard reads and adding transactions. It requires the user to configure the Google service account, private workbook and Vercel environment variables below.
-- Other modules are currently an interface/roadmap and are not all backed by complete create, edit, delete and validation workflows. Statement OCR, bank synchronisation, reconciliation, multi-user roles, and audited financial reporting are not implemented.
+- The website includes a clearly labelled fictional demo workspace for presentations.
+- Demo records are invented and stored in the current browser's local storage. They are not real customer or bank records.
+- Settings lets you load the fictional demo or clear the local workspace.
+- Transactions, accounts, budgets, savings goals, loans, credit cards, investments, other assets, insurance, tax-document register, net worth, reports and the FIRE calculator have local browser workflows.
+- CSV export is available for individual tables and a JSON backup is available for the full workspace.
+- Statement selection is local only. OCR, statement parsing, reconciliation and cloud document storage are not implemented.
+- Market valuations are manual entries, not live prices.
+- Tax records are a document register, not tax calculation or filing.
+- The Google Sheets API currently supports authenticated dashboard reads and transaction append/list. Other modules remain browser-local until their API endpoints are implemented.
 
-## 1. Create the private workbook
+## 1. Create a private workbook
 
-1. Sign in to the Google account that should own MyFinance.
+1. Sign in to the Google account that should own the workbook.
 2. Create a blank Google Sheet.
 3. Open **Extensions → Apps Script**.
-4. Replace the editor contents with `google-apps-script/Code.gs` from this repository.
-5. Save, select `setupMyFinance`, and Run. Approve the requested spreadsheet permissions.
+4. Copy `google-apps-script/Code.gs` from this repository into the editor.
+5. Save, select `setupMyFinance`, and Run. Approve the spreadsheet permissions.
 6. Keep the spreadsheet's General access set to **Restricted**.
 
-The setup creates the workbook tabs and headers only. It does not add sample financial records. The helper removes rows explicitly marked with a `DEMO-` ID prefix and leaves other rows untouched.
+The setup creates structured tabs with headers and settings. It does not insert sample account or transaction records. It only removes rows whose first-column ID explicitly begins with `DEMO-`.
 
 ## 2. Create a Google service account
 
-1. In Google Cloud Console, create/select a project and enable **Google Sheets API**.
+1. In Google Cloud Console, create or select a project and enable Google Sheets API.
 2. Create a service account and generate a JSON key.
-3. Copy the service-account email address.
-4. Share the private spreadsheet with that email as **Editor**. Do not make the spreadsheet public.
-5. Keep the JSON key private. Never commit it to GitHub or paste it into chat.
+3. Share the private spreadsheet with the service-account email as **Editor**.
+4. Keep the JSON key private. Never commit it to GitHub or paste it into chat.
 
 ## 3. Configure Vercel environment variables
 
 In Vercel → MyFinance → Settings → Environment Variables, add:
 
-- `GOOGLE_SERVICE_ACCOUNT_JSON`: the complete service-account JSON key as one JSON value.
-- `MYFINANCE_SPREADSHEET_ID`: the ID between `/d/` and `/edit` in the private Sheet URL.
-- `MYFINANCE_ACCESS_PASSWORD`: a long, unique password used to open the dashboard.
-- `MYFINANCE_SESSION_SECRET`: a separate random secret of at least 32 random bytes.
+- `GOOGLE_SERVICE_ACCOUNT_JSON`: complete service-account JSON key.
+- `MYFINANCE_SPREADSHEET_ID`: ID between `/d/` and `/edit` in the private Sheet URL.
+- `MYFINANCE_ACCESS_PASSWORD`: a unique dashboard password, not your Google password.
+- `MYFINANCE_SESSION_SECRET`: a separate random secret with at least 32 random bytes.
 
-Set them for Production (and Preview only if you intend to use preview deployments). Redeploy after saving. Do not share these secrets in chat, GitHub, screenshots or public documents.
+Set them for the intended environment and redeploy. Never put these values in frontend code, GitHub files, screenshots or chat.
 
-## 4. Current API endpoints
+## 4. API coverage
 
-- `POST /api/login` with JSON `{"password":"..."}` sets an HttpOnly session cookie.
-- `GET /api/dashboard` returns calculated totals and non-demo transactions.
-- `GET /api/transactions` lists non-demo transactions.
-- `POST /api/transactions` appends a validated transaction.
+- `POST /api/login`: checks the dashboard password and issues an HttpOnly, Secure, SameSite=Strict session cookie.
+- `GET /api/dashboard`: reads the current summary from the private workbook.
+- `GET /api/transactions`: lists non-demo transactions.
+- `POST /api/transactions`: validates and appends a transaction.
 
-All data routes require the session cookie. The service-account key stays server-side.
+Only the listed endpoints are currently backed by Google Sheets. Do not assume the other modules sync to the workbook.
 
-## Privacy and safe use
+## 5. Run the offline backend smoke test
 
-- Keep the workbook's sharing restricted. The service account should be the only additional editor.
-- Never store card CVV, PIN, OTP, banking passwords, UPI PINs or full authentication credentials.
-- Do not use real customer or bank-client data in this personal project.
-- Do not treat manually entered figures as bank-verified balances.
-- The current password gate and API are a starter integration, not a completed security audit or a bank-grade control environment.
-- Before storing personal financial records, protect the Google and Vercel accounts with strong unique passwords and multi-factor authentication, and test the full flow using fictional data.
+Run:
+
+```sh
+npm install
+npm test
+```
+
+The test replaces the Google API client with an in-memory fake workbook. It checks password rejection and success, authenticated dashboard reads, filtering of DEMO-prefixed rows, transaction append/list, and invalid-amount rejection. It does not contact Google and does not use a real spreadsheet.
+
+## Privacy and limitations
+
+- Do not store card CVV, PIN, OTP, full card numbers, bank passwords or authentication secrets.
+- The sample workspace is fictional and is intended only for demonstration.
+- Local browser data is not a substitute for a backed-up private database.
+- This code has not undergone an independent security audit or penetration test.
+- Rate limiting, multi-user roles, comprehensive audit controls, account recovery, CSRF defence beyond SameSite cookie settings, statement OCR, secure document storage, bank integrations and full cloud CRUD for all modules are not implemented.
+- Before entering real financial records, secure the Google and Vercel accounts with MFA, use a strong unique dashboard password, configure the restricted workbook, and verify the integration with non-sensitive test records first.
