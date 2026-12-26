@@ -83,6 +83,7 @@ async function call(handler, req) {
   res = await call(dashboard, { method: "GET", headers: { cookie } });
   assert.equal(res.statusCode, 200, "dashboard should read the fake workbook");
   assert.equal(res.body.mode, "private-sheets");
+  console.log("DEBUG DASHBOARD", JSON.stringify(res.body));
   assert.equal(res.body.summary.assets, 100000);
   assert.equal(res.body.summary.liabilities, 20000);
   assert.equal(res.body.summary.netWorth, 80000);
