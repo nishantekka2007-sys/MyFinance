@@ -7,7 +7,8 @@ const originalLoad = Module._load;
 const db = {
   Transactions: [
     ["Transaction_ID","Date","Type","Category","Subcategory","Description","Account_ID","Amount","Payment_Mode","Source","Notes","Created_At"],
-    ["DEMO-TX-1","2026-12-01","Income","Salary","","Fictional salary","DEMO-ACC-1",50000,"Manual","Demo","",""]
+    ["DEMO-TX-1","2026-12-01","Income","Salary","","Fictional demo salary","TEST-ACC-1",50000,"Manual","Demo","",""],
+    ["TEST-TX-2","2026-12-03","Income","Salary","","Fictional test salary","TEST-ACC-1",7000,"Manual","Test","",""]
   ],
   Accounts: [
     ["Account_ID","Institution_Label","Account_Type","Masked_Reference","Opening_Balance","Current_Balance"],
@@ -86,7 +87,9 @@ async function call(handler, req) {
   assert.equal(res.body.summary.assets, 100000);
   assert.equal(res.body.summary.liabilities, 20000);
   assert.equal(res.body.summary.netWorth, 80000);
-  assert.equal(res.body.transactions.length, 0, "DEMO-prefixed transactions must be excluded");
+  assert.equal(res.body.summary.income, 7000);
+  assert.equal(res.body.transactions.length, 1, "DEMO-prefixed transactions must be excluded");
+  assert.equal(res.body.transactions[0][5], "Fictional test salary");
 
   res = await call(transactions, { method: "POST", headers: { cookie }, body: {
     description: "Test transaction", amount: 1250, type: "Expense", date: "2026-12-26", category: "Testing"
@@ -95,7 +98,7 @@ async function call(handler, req) {
 
   res = await call(transactions, { method: "GET", headers: { cookie } });
   assert.equal(res.statusCode, 200);
-  assert.equal(res.body.transactions.length, 1);
+  assert.equal(res.body.transactions.length, 2);
   assert.equal(res.body.transactions[0][5], "Test transaction");
 
   res = await call(transactions, { method: "POST", headers: { cookie }, body: {
