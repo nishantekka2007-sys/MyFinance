@@ -50,10 +50,10 @@ vm.createContext(context);
 for (const script of scripts) new vm.Script(script[1]).runInContext(context);
 
 const run = code => vm.runInContext(code, context);
-assert.equal(run("mode"), "demo", "first launch should show the clearly labelled fictional demo");
-assert.ok(run("data.transactions.length") > 0, "demo should contain sample transactions");
-assert.match(node("modePill").textContent, /FICTIONAL DEMO/);
-assert.ok(node("recentRows").innerHTML.includes("Freelance design work"), "overview should render recent demo transactions");
+assert.equal(run("mode"), "empty", "first launch should be an empty workspace");
+assert.equal(run("data.transactions.length"), 0, "first launch must not preload sample transactions");
+assert.match(node("modePill").textContent, /LOCAL ONLY/);
+assert.ok(node("recentRows").innerHTML.includes("No transactions recorded"), "overview should explain the empty ledger");
 
 // Navigation and local reset/load controls.
 run("navigate('transactions')");
@@ -61,7 +61,7 @@ assert.equal(node("crumb").textContent, "transactions");
 run("resetData()");
 assert.equal(run("mode"), "empty");
 assert.equal(run("data.transactions.length"), 0);
-assert.match(node("modePill").textContent, /EMPTY WORKSPACE/);
+assert.match(node("modePill").textContent, /LOCAL ONLY/);
 run("loadDemo()");
 assert.equal(run("mode"), "demo");
 assert.ok(run("data.transactions.length") > 0);
@@ -95,5 +95,5 @@ node("fireInflation").value = "6";
 run("calculateFire()");
 assert.ok(node("fireResult").innerHTML.includes("Estimated target corpus"), "FIRE calculator should return a projection");
 
-console.log("PASS: demo/reset, navigation, create/delete across all 10 data modules, dashboard calculations, local persistence, search render and FIRE calculator.");
+console.log("PASS: clean first launch, demo/reset, navigation, create/delete across all 10 data modules, dashboard calculations, local persistence, search render and FIRE calculator.");
 console.log("BROWSER STUB ONLY: no live browser, bank connection, Google account or real financial data.");
