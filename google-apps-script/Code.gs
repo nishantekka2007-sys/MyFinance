@@ -2,7 +2,7 @@
  * MyFinance private Google Sheets bootstrap.
  * Run setupMyFinance() from the Apps Script editor while signed into the
  * Google account that should own the private workbook.
- * Creates blank structured sheets and clearly fictional demo rows only.
+ * Creates a blank structured workbook with no sample financial data.
  */
 const MF_SHEETS = {
   Transactions: ["Transaction_ID","Date","Type","Category","Subcategory","Description","Account_ID","Amount","Payment_Mode","Source","Notes","Created_At"],
@@ -34,18 +34,36 @@ function setupMyFinance() {
     sh.getRange(1,1,1,MF_SHEETS[name].length).setFontWeight("bold").setBackground("#173448").setFontColor("#ffffff");
     sh.autoResizeColumns(1, MF_SHEETS[name].length);
   });
-  seedFictionalDemo_(ss);
+  clearFictionalDemoData_(ss);
   const settings=ss.getSheetByName("Settings");
   if(settings.getLastRow()===1) settings.getRange(2,1,5,3).setValues([
     ["Currency","INR","Display currency"],
     ["Date_Format","dd-MM-yyyy","Display date format"],
     ["Financial_Year","April-March","Indian financial year"],
     ["Timezone","Asia/Kolkata","Workbook timezone"],
-    ["Demo_Mode","TRUE","All seeded rows are fictional sample data"]
+    ["Demo_Mode","FALSE","No sample financial data is inserted"]
   ]);
   ss.setSpreadsheetTimeZone("Asia/Kolkata");
   SpreadsheetApp.flush();
   Logger.log("MyFinance workbook ready: "+ss.getUrl());
+}
+
+
+/**
+ * Removes only rows explicitly marked as fictional demo records.
+ * Real user-entered rows are left untouched.
+ */
+function clearFictionalDemoData_(ss) {
+  Object.keys(MF_SHEETS).forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return;
+    const firstColumn = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+    for (let i = firstColumn.length - 1; i >= 0; i--) {
+      if (String(firstColumn[i][0] || "").startsWith("DEMO-")) {
+        sh.deleteRow(i + 2);
+      }
+    }
+  });
 }
 
 function seedFictionalDemo_(ss) {
