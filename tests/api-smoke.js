@@ -21,7 +21,8 @@ const db = {
   Investments: [["Holding_ID","Asset_Type","Provider_Label","Instrument_Label","Units","Average_Cost","Current_Value"]],
   Assets: [["Asset_ID","Asset_Type","Description","Ownership_Share","Purchase_Value","Current_Value"]],
   Liabilities: [["Liability_ID","Type","Provider_Label","Description","Outstanding_Amount"]],
-  Goals: [["Goal_ID","Goal_Name","Target_Amount","Current_Amount","Target_Date","Priority","Status"]]
+  Goals: [["Goal_ID","Goal_Name","Target_Amount","Current_Amount","Target_Date","Priority","Status"]],
+  Workspace_Data: [["Module","Record_ID","Record_JSON","Updated_At"]]
 };
 
 const fakeGoogle = {
@@ -35,9 +36,15 @@ const fakeGoogle = {
             return { data: { values: db[tab] || [] } };
           },
           append: async ({ range, requestBody }) => {
-            const tab = range.match(/^'([^']+)'!/)?.[1];
+            const tab = range.split("'")[1];
             db[tab].push(...requestBody.values);
             return { data: { updates: { updatedRows: requestBody.values.length } } };
+          },
+          clear: async ({ range }) => {
+            const tab=range.split("'")[1]; db[tab]=db[tab].slice(0,1); return {data:{}};
+          },
+          update: async ({ range, requestBody }) => {
+            const tab=range.split("'")[1]; db[tab]=requestBody.values; return {data:{updatedRows:requestBody.values.length}};
           }
         }
       }
@@ -73,6 +80,7 @@ async function call(handler, req) {
   const login = require("../api/login");
   const dashboard = require("../api/dashboard");
   const transactions = require("../api/transactions");
+  const workspace = require("../api/workspace");
 
   let res = await call(login, { method: "POST", body: { password: "wrong" } });
   assert.equal(res.statusCode, 401, "wrong password must be rejected");
@@ -111,10 +119,22 @@ async function call(handler, req) {
   }});
   assert.equal(res.statusCode, 400, "impossible calendar dates must be rejected");
 
+  res = await call(workspace, { method: "PUT", headers: { cookie }, body: { data: {
+    transactions: [{id:"cloud-tx-1",date:"2026-12-26",description:"Cloud rent",type:"Expense",category:"Housing",amount:9000,account:"Savings"}],
+    accounts: [{id:"cloud-acc-1",name:"Main savings",balance:25000}],
+    budgets: [], goals: [], loans: [], cards: [], investments: [], assets: [], insurance: [], tax: []
+  }}});
+  assert.equal(res.statusCode, 200, "full workspace should save to fake Sheets");
+  assert.equal(res.body.recordCount, 2);
+  res = await call(workspace, { method: "GET", headers: { cookie } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.data.transactions[0].description, "Cloud rent");
+  assert.equal(res.body.data.accounts[0].balance, 25000);
+
   res = await call(dashboard, { method: "GET", headers: {} });
   assert.equal(res.statusCode, 401, "unauthenticated reads must be rejected");
 
-  console.log("PASS: auth, fake Sheets dashboard read, demo-row filtering, transaction append/read, invalid amount/date rejection.");
+  console.log("PASS: auth, fake Sheets dashboard read, transaction append/read, full-workspace cloud save/restore, invalid amount/date rejection.");
   console.log("FAKE WORKBOOK ONLY: no Google API calls and no real financial data.");
 })().catch(error => {
   console.error(error);
