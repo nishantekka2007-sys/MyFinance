@@ -19,6 +19,7 @@ const MF_SHEETS = {
   Goals: ["Goal_ID","Goal_Name","Target_Amount","Current_Amount","Target_Date","Priority","Status"],
   Net_Worth_History: ["Snapshot_Date","Total_Assets","Total_Liabilities","Net_Worth","Data_Status"],
   Import_History: ["Import_ID","File_Label","Document_Type","Period_Start","Period_End","Records_Extracted","Records_Imported","Status","Created_At"],
+  Workspace_Data: ["Module","Record_ID","Record_JSON","Updated_At"],
   Audit_Log: ["Event_ID","Timestamp","Module","Action","Record_ID","Change_Summary","Actor_Label"],
   Settings: ["Setting_Key","Setting_Value","Description"]
 };
