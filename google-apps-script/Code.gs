@@ -43,6 +43,8 @@ function setupMyFinance() {
     ["Timezone","Asia/Kolkata","Workbook timezone"],
     ["Demo_Mode","FALSE","No sample financial data is inserted"]
   ]);
+  const settingRows = settings.getLastRow() > 1 ? settings.getRange(2,1,settings.getLastRow()-1,2).getValues() : [];
+  settingRows.forEach((row, i) => { if (row[0] === "Demo_Mode") settings.getRange(i + 2, 2).setValue("FALSE"); });
   ss.setSpreadsheetTimeZone("Asia/Kolkata");
   SpreadsheetApp.flush();
   Logger.log("MyFinance workbook ready: "+ss.getUrl());
@@ -66,26 +68,3 @@ function clearFictionalDemoData_(ss) {
   });
 }
 
-function seedFictionalDemo_(ss) {
-  const sh=ss.getSheetByName("Transactions");
-  if(sh.getLastRow()>1) return;
-  const rows=[
-    ["DEMO-TX-001",new Date("2026-12-01"),"Income","Salary","","Sample monthly salary","DEMO-ACC-01",45000,"Bank transfer","Fictional demo","Not real personal data",new Date()],
-    ["DEMO-TX-002",new Date("2026-12-04"),"Expense","Food & Groceries","","Sample grocery purchase","DEMO-ACC-01",2450,"UPI","Fictional demo","Not real personal data",new Date()],
-    ["DEMO-TX-003",new Date("2026-12-06"),"Expense","Investment","SIP","Sample monthly SIP","DEMO-ACC-01",3000,"Auto debit","Fictional demo","Not real personal data",new Date()],
-    ["DEMO-TX-004",new Date("2026-12-09"),"Expense","Utilities","Electricity","Sample electricity bill","DEMO-ACC-01",1280,"UPI","Fictional demo","Not real personal data",new Date()],
-    ["DEMO-TX-005",new Date("2026-12-12"),"Income","Other","Freelance","Sample freelance payment","DEMO-ACC-02",6500,"Bank transfer","Fictional demo","Not real personal data",new Date()]
-  ];
-  sh.getRange(2,1,rows.length,rows[0].length).setValues(rows);
-  const accounts=ss.getSheetByName("Accounts");
-  if(accounts.getLastRow()===1) accounts.getRange(2,1,2,9).setValues([
-    ["DEMO-ACC-01","Sample Bank","Savings","XXXXXX1234",100000,138270,"INR","Demo","2026-12-26"],
-    ["DEMO-ACC-02","Sample Bank","Savings","XXXXXX5678",25000,31500,"INR","Demo","2026-12-26"]
-  ]);
-  const goals=ss.getSheetByName("Goals");
-  if(goals.getLastRow()===1) goals.getRange(2,1,3,7).setValues([
-    ["DEMO-GOAL-01","Emergency fund",100000,75000,"2027-12-31","High","Demo"],
-    ["DEMO-GOAL-02","New laptop",80000,42000,"2027-06-30","Medium","Demo"],
-    ["DEMO-GOAL-03","Long-term wealth",500000,120000,"2030-12-31","Medium","Demo"]
-  ]);
-}
