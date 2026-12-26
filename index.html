@@ -122,8 +122,14 @@ async function connectSheets(){const pass=document.getElementById('sheetPassword
  const login=await fetch('/api/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});const lj=await login.json();if(!login.ok)throw Error(lj.error||'Login failed');
  const r=await fetch('/api/workspace',{credentials:'same-origin'}),j=await r.json();if(!r.ok)throw Error(j.error||'Could not read private workbook');
  const cloud=j.data||emptyData(),localHas=Object.values(data).some(a=>a.length>0)&&mode!=='demo',cloudHas=Object.values(cloud).some(a=>a.length>0);
- if(!cloudHas&&localHas&&confirm('Your private Google Sheet is empty. Upload the records currently stored in this browser to the private sheet? Choose Cancel to start with the empty cloud workspace.')){cloudConnected=true;await syncWorkspace();if(!cloudConnected)throw Error('Upload failed. Your local copy is still available.')}
- else{data=cloud;mode='cloud';cloudConnected=true;lastSyncedAt=new Date(j.syncedAt||Date.now()).toLocaleString('en-IN');localStorage.setItem(STORE,JSON.stringify({data,mode}))}
+ if(localHas&&cloudHas){
+  if(confirm('This browser and the private sheet both contain records. Press OK to upload this browser workspace and replace the cloud workspace. Press Cancel to download the cloud workspace instead.')){
+   cloudConnected=true;await syncWorkspace();if(!cloudConnected)throw Error('Upload failed. Your local copy is still available.');
+  }else{data=cloud;mode='cloud';cloudConnected=true;lastSyncedAt=new Date(j.syncedAt||Date.now()).toLocaleString('en-IN');localStorage.setItem(STORE,JSON.stringify({data,mode}))}
+ }else if(localHas&&!cloudHas){
+  if(!confirm('Your private Google Sheet is empty. Upload the records currently stored in this browser?')){err.textContent='Connection cancelled. Your local records have been kept unchanged.';return}
+  cloudConnected=true;await syncWorkspace();if(!cloudConnected)throw Error('Upload failed. Your local copy is still available.');
+ }else{data=cloud;mode='cloud';cloudConnected=true;lastSyncedAt=new Date(j.syncedAt||Date.now()).toLocaleString('en-IN');localStorage.setItem(STORE,JSON.stringify({data,mode}))}
  render();setConnectionStatus('CLOUD SYNCED','cloud');hideSheets();document.getElementById('sheetPassword').value='';toast('Private Google Sheet connected. All modules now sync automatically.')
  }catch(e){err.textContent=e.message}}
 render();
